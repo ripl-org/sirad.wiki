@@ -7,6 +7,8 @@ either in the directory where you are executing the `sirad` command or
 somewhere else on your Python path. See `_options` in `config.py` for a
 complete list of possible options and default values.
 
+For an example of a configuration file, see [sirad_config.py](https://github.com/ripl-org/sirad-example/blob/master/sirad_config.py) from the [SIRAD worked example repo](https://github.com/ripl-org/sirad-example).
+
 The following options are available:
 
 * `DATA_SALT`: secret salt used for hashing data values. This shouldn't be
