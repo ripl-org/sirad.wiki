@@ -127,3 +127,27 @@ Skip the field in all output. This is equivalent to omitting the field from the 
 Includes the field in the data output. Used to force a field marked `pii` to be included in both the `PII_DIR` and `DATA_DIR` outputs. This is useful in the case where a field is needed for calculating the `sirad_id` or for censuscoding, but is not actually considered PII. Examples might include `dob` for `sirad_id` (date of birth may not be classified as PII in a data sharing agreement) or a city or zip code field for censuscoding.
 
 ## Output
+
+All output from SIRAD is in pipe-delimited CSV files, and the pipe character is stripped from all field values.
+
+### Staging during processing
+
+The `sirad process` command stages output files in the following output directories (which can be deleted after a successful run of the `sirad research` command):
+
+#### `DATA_DIR`
+
+Contains an output CSV file corresponding to each layout file, using the basename of the layout file. The field `record_id` is prepended, and is the row number from the source file (1-based indexing). Only fields that were not marked as `pii` (except those with `data=True`) are included, and in the order the provided in the `fields` list.
+
+#### `PII_DIR`
+
+Contains an output CSV file corresponding to each layout file, using the basename of the layout file. The row order is randomly shuffled relative to the source file, so that the PII files cannot be directly joined to the data files. The field `record_id` is prepended, which is the row number after randomly shuffling. Only fields marked as `pii` are included, and they are renamed according to the PII name. Additionally, each field marked as `ssn` has a corresponding `_invalid` field with the indicator for SSN validation that is appended at the end of the fields.
+
+#### `LINK_DIR`
+
+Contains an output CSV file corresponding to each layout file, using the basename of the layout file. This file contains a `record_id` field which corresponds to the `record_id` in the data file, and a `pii_id` field which corresponds to the `record_id` in the PII file. This mapping provides a link between the randomly-shuffled PII rows and the data rows.
+
+### Versioned release
+
+The `sirad research` command generates a final, versioned release of de-identified data that can be used in research. It uses the `PII_DIR` files to construct the `sirad_id` and perform censuscoding, and the `LINK_DIR` to map and prepend any fields constructed from the PII to each of the `DATA_DIR` files.
+
+An output CSV file corresponding to each layout file is written to `RESEARCH_DIR`, using the basename of the layout file. If the source file contained PII sufficient to construct a `sirad_id` (first name, last name, DOB) then a `sirad_id` field is prepended. For each type of address (home, mailing, employer, employer1, employer2, employer3), if the source file contained PII sufficient for censuscoding (address/zip or street/street_num/zip), then a corresponding triplet of anonymous geolocations (`_city`, `_zip`, `_blkgrp`) are prepended for that address type.
