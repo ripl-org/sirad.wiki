@@ -112,6 +112,10 @@ Marks the field as containing a Social Security Number, which will be validated 
 
 Specifies the date format in [strftime](https://strftime.org/) notation for a field of `date` type.
 
+#### `width`
+
+For a fixed-width file, this specifies the number of characters that will be read for this field.
+
 #### `skip`
 
 Skip the field in all output. This is equivalent to omitting the field from the `fields` list for a csv or xlsx file, but can be useful if you want to document the existence of the field in the layout file.
