@@ -140,7 +140,7 @@ Contains an output CSV file corresponding to each layout file, using the basenam
 
 #### `PII_DIR`
 
-Contains an output CSV file corresponding to each layout file, using the basename of the layout file. The row order is randomly shuffled relative to the source file, so that the PII files cannot be directly joined to the data files. The field `record_id` is prepended, which is the row number after randomly shuffling. Only fields marked as `pii` are included, and they are renamed according to the PII name. Additionally, each field marked as `ssn` has a corresponding `_invalid` field with the indicator for SSN validation that is appended at the end of the fields.
+Contains an output CSV file corresponding to each layout file, using the basename of the layout file. The row order is randomly shuffled relative to the source file, so that the PII files cannot be directly joined to the data files. The field `record_id` is prepended, which is the row number after random shuffling (1-based indexing). Only fields marked as `pii` are included, and they are renamed according to the PII name. Additionally, each field marked as `ssn` has a corresponding `_invalid` field with the indicator for SSN validation that is appended at the end of the fields.
 
 #### `LINK_DIR`
 
@@ -150,4 +150,4 @@ Contains an output CSV file corresponding to each layout file, using the basenam
 
 The `sirad research` command generates a final, versioned release of de-identified data that can be used in research. It uses the `PII_DIR` files to construct the `sirad_id` and perform censuscoding, and the `LINK_DIR` to map and prepend any fields constructed from the PII to each of the `DATA_DIR` files.
 
-An output CSV file corresponding to each layout file is written to `RESEARCH_DIR`, using the basename of the layout file. If the source file contained PII sufficient to construct a `sirad_id` (first name, last name, DOB) then a `sirad_id` field is prepended. For each type of address (home, mailing, employer, employer1, employer2, employer3), if the source file contained PII sufficient for censuscoding (address/zip or street/street_num/zip), then a corresponding triplet of anonymous geolocations (`_city`, `_zip`, `_blkgrp`) are prepended for that address type.
+An output CSV file corresponding to each layout file is written to `RESEARCH_DIR`, using the basename of the layout file. If the source file contained PII sufficient to construct a `sirad_id` (first name, last name, DOB) then a `sirad_id` field is prepended. For each type of address (home, mailing, employer, employer1, employer2, employer3), if the source file contained PII sufficient for censuscoding (address/zip or street/street_num/zip), then a corresponding triplet of anonymous geolocations (`_city`, `_zip`, `_blkgrp`) is prepended for that address type.
