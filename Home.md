@@ -24,7 +24,11 @@ The following options are available:
 
 ## YAML layout format
 
-`sirad` uses YAML files to define the layout, or structure, of raw data files. These YAML files define each column in the incoming data and how it should be processed. The following properties can be specified in a YAML layout file:
+`sirad` uses YAML files to define the layout, or structure, of raw data files. These YAML files define each column in the incoming data and how it should be processed.
+
+For an example of a YAML layout file, see [tax.yaml](https://github.com/ripl-org/sirad-example/blob/master/layouts/tax.yaml) from the [SIRAD worked example repo](https://github.com/ripl-org/sirad-example).
+
+The following properties can be specified in a YAML layout file:
 
 ### `source` (**required**)
 
@@ -40,12 +44,13 @@ The following values for file type are supported:
 
 ### `delimiter` (default: `','`)
 
-For the `csv` file type, this specifies the delimiter to use. Common alternatives to comma-delimited include tab-delimited (`'\t'`) and pipe-delimited ('|').
+For the `csv` file type, this specifies the delimiter to use. Common alternatives to comma-delimited include tab-delimited (`'\t'`) and pipe-delimited (`'|'`).
 
 ### `encoding` (default: `ascii`)
 
 The file encoding to use when opening a source file of type `csv` or `fixed`. If you do not know the encoding ahead of time, you can detect the encoding by running the Unix `file` command on the source file.
 Line endings (LF or CRLF) are detected automatically by the file parser.
+Non-ASCII characters are automatically transliterated to ASCII according to the character mapping found in `readers.py`.
 
 ### `header` (default: `True`)
 
@@ -67,11 +72,41 @@ Each field consists of a name, optionally followed with a dictionary of the foll
 
 #### `type` (default: `varchar`)
 
+Specify `date` if you wish to interpret the value as a date and convert to a standardized `YYYYMMDD` format during processing.
+
 #### `pii`
+
+Marks the field as a type of personally identifiable information (PII). The field will be included in the `PII_DIR` output and not in the `DATA_DIR` output. The named PII fields used in calculating the `sirad_id` are:
+
+* `first_name`
+* `last_name`
+* `dob`
+
+The named PII fields used in censuscoding addresses have one of the following prefixes for address type (additional types can be added by editing `research.py`):
+
+* `home`
+* `mailing`
+* `employer`
+* `employer1`
+* `employer2`
+* `employer3`
+
+and one of the following suffixes for the address element:
+
+* `_address`: a field containing the entire street address including street number, ex. `3 Main St`
+* `_street`: a field containing only the street name
+* `_street_num`: a field containing only the street number
+* `_city`
+* `_zip5`: the five digit zip code
+* `_zip9`: a nine digit zip code
 
 #### `hash`
 
+Replaces the value with an irreversible SHA-1 hash of the value, using the salt in `PII_SALT` for `PII_DIR` output or the `DATA_SALT` for `DATA_DIR` output. Commonly used in conjunction with `ssn` or with sensitive identifiers that will be included in `DATA_DIR` output.
+
 #### `ssn`
+
+Marks the field as containing a Social Security Number, which will be validated according to the rules found in `dataset.py`. A field with `_invalid` appended and `_last4` will be added to the output with the result of the validation.
 
 #### `format`
 
@@ -79,8 +114,10 @@ Specifies the date format in [strftime](https://strftime.org/) notation for a fi
 
 #### `skip`
 
+Skip the field in all output. This is equivalent to omitting the field from the `fields` list for a csv or xlsx file, but can be useful if you want to document the existence of the field in the layout file.
+
 #### `data`
 
-Includes the field in the data output. Used to force a field marked `pii` to be included in both the PII and data outputs. This is useful in the case where a field is needed for calculating the `sirad_id` or for censuscoding, but is not actually considered PII. Examples might include `dob` for `sirad_id` (date of birth may not be classified as PII in a data sharing agreement) or a city or zipcode field for censuscoding.
+Includes the field in the data output. Used to force a field marked `pii` to be included in both the `PII_DIR` and `DATA_DIR` outputs. This is useful in the case where a field is needed for calculating the `sirad_id` or for censuscoding, but is not actually considered PII. Examples might include `dob` for `sirad_id` (date of birth may not be classified as PII in a data sharing agreement) or a city or zip code field for censuscoding.
 
 ## Output
