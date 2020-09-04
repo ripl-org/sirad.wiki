@@ -108,7 +108,7 @@ Replaces the value with an irreversible SHA-1 hash of the value, using the salt 
 
 #### `ssn`
 
-Marks the field as containing a Social Security Number, which will be validated according to the rules found in `dataset.py`. A field with `_invalid` appended and `_last4` will be added to the output with the result of the validation.
+Marks the field as containing a Social Security Number, which will be validated according to the rules found in `dataset.py`. A field with `_invalid` appended will be added to the output with the result of the validation.
 
 #### `format`
 
