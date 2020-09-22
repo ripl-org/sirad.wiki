@@ -151,3 +151,31 @@ Contains an output CSV file corresponding to each layout file, using the basenam
 The `sirad research` command generates a final, versioned release of de-identified data that can be used in research. It uses the `PII_DIR` files to construct the `sirad_id` and perform censuscoding, and the `LINK_DIR` to map and prepend any fields constructed from the PII to each of the `DATA_DIR` files.
 
 An output CSV file corresponding to each layout file is written to `RESEARCH_DIR`, using the basename of the layout file. If the source file contained PII sufficient to construct a `sirad_id` (first name, last name, DOB) then a `sirad_id` field is prepended. For each type of address (home, mailing, employer, employer1, employer2, employer3), if the source file contained PII sufficient for censuscoding (address/zip or street/street_num/zip), then a corresponding triplet of anonymous geolocations (`_city`, `_zip`, `_blkgrp`) is prepended for that address type.
+
+### Transformations
+
+As described above, the following transformations are applied in the final output:
+
+#### `record_id`
+
+A row identifier, called `record_id`, is added to every output file.
+
+#### Dates
+
+Fields marked as `type=date` are interpreted according to the `format` value (which can be a pipe-delimited list of formats), and then transformed to a normalized `YYYYMMDD` format in the output. Values that cannot be interpreted according to the `format` string are replaced with nulls, and a warning is printed when the `--debug` option is used.
+
+#### PII
+
+All PII fields are removed from the output, unless they are explicitly marked with `data=true`.
+
+#### `sirad_id`
+
+The `sirad_id` field is added to the output for any file that contains sufficient PII to construct it.
+
+#### SSNs
+
+Each field marked as `ssn=true` has a corresponding `_invalid` field with the indicator for SSN validation added to the output.
+
+#### Censuscoding
+
+For each set of address PII fields that can be censuscoded, a triplet of (`_city`, `_zip`, `_blkgrp`) fields is added to the output. Even though the original `_city` and `_zip` PII fields are dropped from the output (as per the transformation on PII described above), the censuscoder adds normalized versions of these fields back into the output. To normalize `_city`, characters are converted to upper case and only letter and space characters are retained. To normalize `_zip`, only digit characters are retained.
