@@ -112,7 +112,7 @@ Marks the field as containing a Social Security Number, which will be validated 
 
 #### `format`
 
-Specifies the date format in [strftime](https://strftime.org/) notation for a field of `date` type.
+Specifies the date format in [strftime](https://strftime.org/) notation for a field of `date` type. You can specify multiple formats separated by '|' in the case where the input data does not have a consistent format, and each format will be attempted in order after splitting on the '|' separator.
 
 #### `width`
 
